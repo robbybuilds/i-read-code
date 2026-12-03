@@ -1,0 +1,575 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>i-read-code — Code-Shaped Reading for ADHD Brains</title>
+  <style>
+    :root {
+      --bg: #08090c;
+      --surface: #0e1015;
+      --surface-elevated: #141720;
+      --heading-band: #111624;
+      --border: #1f232e;
+      --guide: #232734;
+      --gutter: #4b5263;
+      --text: #e4e4e7;
+      --heading: #f8fafc;
+      --muted: #8b92a5;
+      --connector: #a78bfa;
+      --negation: #fb7185;
+      --number: #f59e0b;
+      --string: #6ee7b7;
+      --aside: #6b7280;
+      --accent: #a78bfa;
+      --mono: "SF Mono", ui-monospace, "JetBrains Mono", Menlo, Monaco, Consolas, monospace;
+      --sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", system-ui, sans-serif;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--sans);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    header {
+      border-bottom: 1px solid var(--border);
+      padding: 16px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: baseline;
+      gap: 12px;
+    }
+
+    .brand h1 {
+      font-family: var(--mono);
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--heading);
+      letter-spacing: -0.02em;
+    }
+
+    .brand span {
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .preset-group {
+      display: inline-flex;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 3px;
+      gap: 2px;
+    }
+
+    button {
+      font-family: var(--sans);
+      font-size: 13px;
+      font-weight: 500;
+      border: 0;
+      border-radius: 6px;
+      padding: 6px 11px;
+      cursor: pointer;
+      background: transparent;
+      color: var(--muted);
+      transition: background 120ms ease, color 120ms ease;
+    }
+
+    button:hover {
+      color: var(--heading);
+    }
+
+    button.active {
+      background: var(--surface-elevated);
+      color: var(--heading);
+    }
+
+    button.toggle {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+    }
+
+    button.toggle.on {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    button.primary {
+      background: var(--accent);
+      color: #09090b;
+      font-weight: 600;
+    }
+
+    button.primary:hover {
+      opacity: 0.92;
+      color: #09090b;
+    }
+
+    main {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 1fr 1.25fr;
+      min-height: 0;
+    }
+
+    @media (max-width: 900px) {
+      main { grid-template-columns: 1fr; }
+    }
+
+    .pane {
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+    }
+
+    .pane.input-pane {
+      border-right: 1px solid var(--border);
+      background: var(--surface);
+    }
+
+    .pane-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 18px;
+      border-bottom: 1px solid var(--border);
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .legend {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      font-family: var(--mono);
+      font-size: 11px;
+    }
+
+    .legend span { display: inline-flex; align-items: center; gap: 5px; }
+    .dot { width: 7px; height: 7px; border-radius: 50%; display: inline-block; }
+
+    textarea {
+      flex: 1;
+      width: 100%;
+      min-height: 420px;
+      background: transparent;
+      border: 0;
+      outline: none;
+      resize: none;
+      color: var(--text);
+      font-family: var(--mono);
+      font-size: 14px;
+      line-height: 1.65;
+      padding: 20px;
+    }
+
+    .output-pane {
+      background: var(--bg);
+      overflow: auto;
+    }
+
+    .code-canvas {
+      padding: 18px 0 32px;
+      font-family: var(--mono);
+      font-size: 15px;
+      line-height: 1.8;
+    }
+
+    .code-line {
+      display: flex;
+      align-items: stretch;
+      padding: 0 24px 0 0;
+      min-height: 27px;
+    }
+
+    .code-line.is-heading {
+      background: var(--heading-band);
+      border-top: 1px solid #1a2133;
+      border-bottom: 1px solid #1a2133;
+      padding-top: 2px;
+      padding-bottom: 2px;
+    }
+
+    .gutter {
+      width: 56px;
+      flex-shrink: 0;
+      text-align: right;
+      padding-right: 20px;
+      color: var(--gutter);
+      user-select: none;
+      font-size: 13px;
+      line-height: 1.95;
+    }
+
+    .line-content {
+      flex: 1;
+      display: flex;
+      align-items: stretch;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .guide {
+      display: inline-block;
+      width: 20px;
+      flex-shrink: 0;
+      border-left: 1px solid var(--guide);
+      margin-left: 2px;
+    }
+
+    .tok-hash { color: var(--connector); font-weight: 600; }
+    .tok-heading { color: var(--heading); font-weight: 600; }
+    .tok-connector { color: var(--connector); }
+    .tok-negation { color: var(--negation); font-weight: 600; }
+    .tok-number { color: var(--number); }
+    .tok-string { color: var(--string); }
+    .tok-aside { color: var(--aside); font-style: italic; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <h1>i-read-code</h1>
+      <span>Action-first ADHD output, shaped like scannable code</span>
+    </div>
+    <div class="controls">
+      <div class="preset-group" id="presets">
+        <button class="active" data-preset="manifesto">Why code is easier</button>
+        <button data-preset="auth">Auth bug fix</button>
+        <button data-preset="error">Test failure</button>
+        <button data-preset="raw">Raw prose demo</button>
+      </div>
+      <button class="toggle" id="shapeToggle" title="Auto-split dense prose into indented clauses">Auto-shape prose</button>
+      <button class="primary" id="copyMd">Copy Markdown</button>
+    </div>
+  </header>
+
+  <main>
+    <section class="pane input-pane">
+      <div class="pane-bar">
+        <span>Input (paste AI reply or raw prose)</span>
+        <span id="modeHint">Preserving line structure</span>
+      </div>
+      <textarea id="editor" spellcheck="false"></textarea>
+    </section>
+
+    <section class="pane output-pane">
+      <div class="pane-bar">
+        <span>codeshape preview</span>
+        <div class="legend">
+          <span><i class="dot" style="background:var(--negation)"></i>not / never</span>
+          <span><i class="dot" style="background:var(--connector)"></i>and / but / so</span>
+          <span><i class="dot" style="background:var(--number)"></i>numbers</span>
+          <span><i class="dot" style="background:var(--string)"></i>"quotes" / `code`</span>
+        </div>
+      </div>
+      <div class="code-canvas" id="canvas"></div>
+    </section>
+  </main>
+
+  <script>
+    const PRESETS = {
+      manifesto: {
+        autoShape: false,
+        text: `# Why code is easier to read
+
+Code is shaped for scanning.
+Every statement gets its own line,
+  related ideas are indented together,
+  and the important words
+    (keywords, names, numbers)
+  are colored so your eyes can find them
+    in a fraction of a second.
+Prose does the opposite:
+  it packs 120 words into a single gray block
+  and asks you to hold the whole thing
+    in working memory.
+
+i-read-code combines two tricks:
+  lead with the next action (from i-have-adhd),
+  and shape every line like code.
+Clauses starting with "because" or "but" step in one level,
+  and words like not and never are flagged in pink
+so you never miss the one word that flips a sentence's
+  meaning.`
+      },
+      auth: {
+        autoShape: false,
+        text: `# Fix token validation
+
+Edit \`src/auth.ts:42\`
+  replace \`verifyToken\` (lines 42-58)
+  because it uses the deprecated \`jsonwebtoken\` API
+    (takes about 3 min)
+
+1. Open \`src/auth.ts\`
+2. Replace lines 42-58 with the new verifier
+  do not touch \`parseCookie\` above it
+3. Run \`npm test -- auth.spec.ts\`
+
+Next: paste the first failing line if any test fails.`
+      },
+      error: {
+        autoShape: false,
+        text: `# Test failure
+
+\`auth.spec.ts:42\` failed
+  expected 200, got 401
+  cause: missing auth header
+    (token exists in session, but is never attached)
+  fix: add \`Authorization: Bearer \${token}\` in \`src/client.ts:19\`
+
+Do not rotate the signing secret
+  because local cookies are still valid for 24 hours.
+
+Next: add the header at \`src/client.ts:19\` and re-run \`npm test\`.`
+      },
+      raw: {
+        autoShape: true,
+        text: `Great question! Your checkout webhook is failing because Stripe retries unacknowledged events after 5 seconds, and your handler waits for the PDF invoice to render before sending a 200 status (which usually takes 9 to 12 seconds under load). Do not increase the Stripe timeout because Stripe will never wait longer than 20 seconds anyway. Instead, return 200 immediately after verifying the signature, and push the invoice job to the background queue so duplicates never trigger double emails.`
+      }
+    };
+
+    const NEGATIONS = new Set([
+      'not', 'never', 'no', 'none', 'nothing', 'nowhere',
+      "don't", "doesn't", "didn't", "won't", "can't", 'cannot',
+      "shouldn't", "wouldn't", "couldn't", "mustn't", "isn't", "aren't", "wasn't", "weren't",
+      'without', 'avoid', 'stop', 'only', 'except'
+    ]);
+
+    const CONNECTORS = new Set([
+      'and', 'or', 'so', 'but', 'because', 'if', 'unless',
+      'while', 'when', 'then', 'yet', 'nor', 'instead', 'otherwise', 'since'
+    ]);
+
+    const editor = document.getElementById('editor');
+    const canvas = document.getElementById('canvas');
+    const shapeToggle = document.getElementById('shapeToggle');
+    const modeHint = document.getElementById('modeHint');
+    const copyMdBtn = document.getElementById('copyMd');
+    const presetButtons = document.querySelectorAll('#presets button');
+
+    let autoShape = false;
+
+    function escapeHtml(str) {
+      return str.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    }
+
+    function parseExistingLine(line) {
+      if (!line.trim()) return { level: 0, text: '' };
+      let rest = line;
+      let level = 0;
+
+      const pipeMatch = rest.match(/^(?:\s*│\s*)+/);
+      if (pipeMatch) {
+        const prefix = pipeMatch[0];
+        const pipes = (prefix.match(/│/g) || []).length;
+        const tail = prefix.slice(prefix.lastIndexOf('│') + 1).length;
+        level = pipes + (tail >= 3 ? 1 : 0);
+        rest = rest.slice(prefix.length);
+      } else {
+        const lead = rest.match(/^ +/);
+        if (lead) {
+          level = Math.floor(lead[0].length / 2);
+          rest = rest.slice(lead[0].length);
+        }
+      }
+
+      rest = rest
+        .replace(/\*\*\(([^)]+)\)\*\*/g, '($1)')
+        .replace(/\*\(([^)]+)\)\*/g, '($1)')
+        .replace(/\*\*([^*]+)\*\*/g, '$1');
+
+      return { level, text: rest.trimEnd() };
+    }
+
+    function splitClauses(sentence) {
+      const lines = [];
+      const segments = sentence.match(/("[^"]*"|`[^`]*`|\([^)]*\)|[^"`()]+)/g) || [sentence];
+      let current = '';
+      let currentLevel = 0;
+
+      const flush = () => {
+        const t = current.trim();
+        if (t) lines.push({ level: currentLevel, text: t });
+        current = '';
+      };
+
+      for (const seg of segments) {
+        if (seg.startsWith('(') && seg.endsWith(')')) {
+          flush();
+          lines.push({ level: Math.min(currentLevel + 1, 3), text: seg });
+          continue;
+        }
+        if (seg.startsWith('"') || seg.startsWith('`')) {
+          current += seg;
+          continue;
+        }
+
+        const pieces = seg.split(/(?=,\s+|\s+(?:because|but|and|so|or|unless|while|when|if|instead)\b|:\s+)/i);
+        for (const piece of pieces) {
+          const cleaned = piece.replace(/^,\s*/, '').trim();
+          if (!cleaned) continue;
+
+          if (piece.startsWith(':')) {
+            current += ':';
+            flush();
+            const rest = piece.slice(1).trim();
+            if (rest) { currentLevel = 1; current = rest; }
+            continue;
+          }
+
+          const startsConn = /^(?:because|but|and|so|or|unless|while|when|if|instead)\b/i.test(cleaned);
+          const startsComma = piece.startsWith(',');
+
+          if ((startsConn || (startsComma && current.length > 34)) && current.trim().length > 0) {
+            if (startsComma) current = current.trimEnd() + ',';
+            flush();
+            currentLevel = startsConn ? (currentLevel === 0 ? 1 : Math.min(currentLevel, 2)) : 1;
+            current = cleaned;
+          } else {
+            current += (current && !current.endsWith(' ') ? ' ' : '') + cleaned;
+          }
+        }
+      }
+      flush();
+      return lines;
+    }
+
+    function shapeProse(raw) {
+      const out = [];
+      const paragraphs = raw.replace(/\r\n/g, '\n').split(/\n\s*\n/);
+      paragraphs.forEach((p, idx) => {
+        const trimmed = p.trim();
+        if (!trimmed) return;
+        if (idx > 0) out.push({ level: 0, text: '' });
+        if (trimmed.startsWith('#') || trimmed.includes('\n│') || trimmed.includes('\n  ')) {
+          trimmed.split('\n').forEach((l) => out.push(parseExistingLine(l)));
+          return;
+        }
+        const flat = trimmed.replace(/\s+/g, ' ');
+        const sentences = flat.match(/[^.!?]+[.!?]+(?:\s|$)|[^.!?]+$/g) || [flat];
+        sentences.forEach((s) => splitClauses(s.trim()).forEach((l) => out.push(l)));
+      });
+      return out;
+    }
+
+    function highlightLine(text) {
+      if (!text) return '';
+      const heading = text.match(/^(#{1,6})(\s+)(.*)$/);
+      if (heading) {
+        return `<span class="tok-hash">${escapeHtml(heading[1])}</span>${escapeHtml(heading[2])}<span class="tok-heading">${escapeHtml(heading[3])}</span>`;
+      }
+      if (/^\([^)]+\)$/.test(text.trim())) {
+        return `<span class="tok-aside">${escapeHtml(text)}</span>`;
+      }
+
+      const pattern = /("[^"]*"|`[^`]*`|\([^)]*\)|\b\d+(?:[.:/-]\d+)*(?:%|px|ms|s|m|min|mins|hr|hrs|h|k|mb|gb)?\b|[A-Za-z]+'[A-Za-z]+|[A-Za-z]+|[^A-Za-z0-9"`()]+)/gi;
+      const tokens = text.match(pattern) || [text];
+
+      return tokens.map((tok) => {
+        const safe = escapeHtml(tok);
+        if ((tok.startsWith('"') && tok.endsWith('"')) || (tok.startsWith('`') && tok.endsWith('`'))) {
+          return `<span class="tok-string">${safe}</span>`;
+        }
+        if (tok.startsWith('(') && tok.endsWith(')')) {
+          return `<span class="tok-aside">${safe}</span>`;
+        }
+        if (/^\d/.test(tok)) {
+          return `<span class="tok-number">${safe}</span>`;
+        }
+        const lower = tok.toLowerCase();
+        if (NEGATIONS.has(lower)) {
+          return `<span class="tok-negation">${safe}</span>`;
+        }
+        if (CONNECTORS.has(lower)) {
+          return `<span class="tok-connector">${safe}</span>`;
+        }
+        return safe;
+      }).join('');
+    }
+
+    function getParsedLines() {
+      const raw = editor.value;
+      return autoShape
+        ? shapeProse(raw)
+        : raw.replace(/\r\n/g, '\n').split('\n').map(parseExistingLine);
+    }
+
+    function render() {
+      const lines = getParsedLines();
+      canvas.innerHTML = lines.map((line, i) => {
+        const isHeading = /^#{1,6}\s+/.test(line.text);
+        const guides = '<span class="guide"></span>'.repeat(line.level);
+        return `<div class="code-line${isHeading ? ' is-heading' : ''}">` +
+          `<span class="gutter">${i + 1}</span>` +
+          `<span class="line-content">${guides}<span>${highlightLine(line.text)}</span></span>` +
+          `</div>`;
+      }).join('');
+    }
+
+    function toMarkdown() {
+      return getParsedLines().map(({ level, text }) => {
+        if (!text) return '';
+        const prefix = level > 0 ? '│ '.repeat(level) : '';
+        if (/^\([^)]+\)$/.test(text.trim())) {
+          return `${prefix}*${text}*`;
+        }
+        const bolded = text.replace(/\b(not|never|don't|do not|doesn't|won't|can't|cannot|without|avoid|only|except)\b/gi, '**$1**');
+        return `${prefix}${bolded}`;
+      }).join('\n');
+    }
+
+    function setAutoShape(val) {
+      autoShape = val;
+      shapeToggle.classList.toggle('on', autoShape);
+      modeHint.textContent = autoShape ? 'Auto-shaping raw prose' : 'Preserving line structure';
+      render();
+    }
+
+    function loadPreset(key) {
+      const p = PRESETS[key];
+      editor.value = p.text;
+      presetButtons.forEach((b) => b.classList.toggle('active', b.dataset.preset === key));
+      setAutoShape(p.autoShape);
+    }
+
+    presetButtons.forEach((btn) => {
+      btn.addEventListener('click', () => loadPreset(btn.dataset.preset));
+    });
+
+    shapeToggle.addEventListener('click', () => setAutoShape(!autoShape));
+    editor.addEventListener('input', render);
+
+    copyMdBtn.addEventListener('click', async () => {
+      await navigator.clipboard.writeText(toMarkdown());
+      copyMdBtn.textContent = 'Copied';
+      setTimeout(() => { copyMdBtn.textContent = 'Copy Markdown'; }, 1400);
+    });
+
+    loadPreset('manifesto');
+  </script>
+</body>
+</html>

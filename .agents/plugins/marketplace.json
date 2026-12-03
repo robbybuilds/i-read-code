@@ -1,0 +1,21 @@
+{
+  "name": "i-read-code",
+  "interface": {
+    "displayName": "I Read Code"
+  },
+  "plugins": [
+    {
+      "name": "i-read-code",
+      "source": {
+        "source": "url",
+        "url": "https://github.com/robbybuilds/i-read-code.git",
+        "ref": "main"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Productivity"
+    }
+  ]
+}

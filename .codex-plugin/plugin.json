@@ -1,0 +1,38 @@
+{
+  "name": "i-read-code",
+  "version": "1.0.0",
+  "description": "Code-shaped, action-first output for ADHD readers: one statement per line, indented clauses, flagged negations, and one next action.",
+  "author": {
+    "name": "Robby Houston",
+    "url": "https://github.com/robbybuilds"
+  },
+  "homepage": "https://github.com/robbybuilds/i-read-code",
+  "repository": "https://github.com/robbybuilds/i-read-code",
+  "license": "MIT",
+  "keywords": [
+    "adhd",
+    "codeshape",
+    "output-style",
+    "productivity",
+    "skills",
+    "codex"
+  ],
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "I Read Code",
+    "shortDescription": "Code-shaped, action-first output for ADHD brains",
+    "longDescription": "Combines action-first ADHD output rules with code-shaped visual formatting: one statement per line, indented clauses with vertical guides, highlighted negations, numbered steps, and one concrete next action.",
+    "developerName": "Robby Houston",
+    "category": "Productivity",
+    "capabilities": [
+      "Instructions"
+    ],
+    "websiteURL": "https://github.com/robbybuilds/i-read-code",
+    "defaultPrompt": [
+      "Use i-read-code for this session.",
+      "Rewrite this explanation in i-read-code format.",
+      "Give me the next action in code-shaped lines."
+    ],
+    "brandColor": "#A78BFA"
+  }
+}

@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128" fill="none">
+  <rect width="128" height="128" rx="26" fill="#0B0D12"/>
+  <rect x="1.5" y="1.5" width="125" height="125" rx="24.5" stroke="#222633" stroke-width="3"/>
+  <!-- Heading bar -->
+  <rect x="20" y="24" width="10" height="8" rx="4" fill="#A78BFA"/>
+  <rect x="36" y="24" width="64" height="8" rx="4" fill="#F4F4F5"/>
+  <!-- Indent guide rail -->
+  <rect x="24" y="44" width="2" height="58" rx="1" fill="#2A2F3D"/>
+  <!-- Line 1 -->
+  <rect x="36" y="46" width="52" height="7" rx="3.5" fill="#E4E4E7"/>
+  <!-- Line 2 (connector + text) -->
+  <rect x="36" y="62" width="16" height="7" rx="3.5" fill="#A78BFA"/>
+  <rect x="58" y="62" width="44" height="7" rx="3.5" fill="#E4E4E7"/>
+  <!-- Nested rail -->
+  <rect x="42" y="76" width="2" height="24" rx="1" fill="#2A2F3D"/>
+  <!-- Line 3 (negation pink + string green) -->
+  <rect x="52" y="78" width="22" height="7" rx="3.5" fill="#FB7185"/>
+  <rect x="80" y="78" width="24" height="7" rx="3.5" fill="#6EE7B7"/>
+  <!-- Line 4 (number amber) -->
+  <rect x="52" y="94" width="14" height="7" rx="3.5" fill="#F59E0B"/>
+  <rect x="72" y="94" width="30" height="7" rx="3.5" fill="#71717A"/>
+</svg>

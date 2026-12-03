@@ -1,0 +1,16 @@
+{
+  "$schema": "https://www.schemastore.org/claude-code-marketplace.json",
+  "name": "i-read-code",
+  "description": "Code-shaped, action-first AI output for ADHD brains. Combines i-have-adhd rules with codeshape visual structure.",
+  "owner": {
+    "name": "Robby Houston"
+  },
+  "plugins": [
+    {
+      "name": "i-read-code",
+      "description": "Code-shaped, action-first output for ADHD readers.",
+      "source": "./",
+      "category": "productivity"
+    }
+  ]
+}

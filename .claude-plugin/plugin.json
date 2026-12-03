@@ -1,0 +1,9 @@
+{
+  "name": "i-read-code",
+  "version": "1.0.0",
+  "description": "Shape Claude Code output like scannable code for ADHD brains: action first, one statement per line, indented clauses, flagged negations, and one next step.",
+  "author": {
+    "name": "Robby Houston",
+    "url": "https://github.com/robbybuilds"
+  }
+}
