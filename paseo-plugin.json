@@ -4,7 +4,8 @@
   "description": "Render assistant chat replies in code-shaped indented lines with syntax colors for ADHD brains.",
   "icon": "assets/icon.png",
   "media": [
-    "assets/hero-comparison.png",
+    "assets/paseo-before-after.png",
+    "assets/paseo-dark-light.png",
     "assets/manifesto-codeshape.png"
   ],
   "requirements": {

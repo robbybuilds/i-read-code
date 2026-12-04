@@ -15,7 +15,11 @@
 </p>
 
 <p align="center">
-  <img src="./assets/hero-comparison.png" alt="Before and after comparison: 114-word gray prose block vs i-read-code action-first syntax-shaped output" width="100%" />
+  <img src="./assets/paseo-before-after.png" alt="Before and after inside Paseo chat: gray paragraph block vs I Read Code with indented rails and syntax colors" width="100%" />
+</p>
+
+<p align="center">
+  <img src="./assets/paseo-dark-light.png" alt="Adaptive light mode and native Paseo settings for I Read Code" width="100%" />
 </p>
 
 ---
