@@ -1,0 +1,13 @@
+{
+  "id": "i-read-code",
+  "name": "I Read Code",
+  "description": "Render assistant chat replies in code-shaped indented lines with syntax colors for ADHD brains.",
+  "icon": "assets/icon.png",
+  "media": [
+    "assets/hero-comparison.png",
+    "assets/manifesto-codeshape.png"
+  ],
+  "requirements": {
+    "paseo": ">=0.19.0"
+  }
+}

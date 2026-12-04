@@ -24,4 +24,4 @@ SOFTWARE.
 
 Behavioral rules inspired by and adapted from `ayghri/i-have-adhd` (MIT License,
 https://github.com/ayghri/i-have-adhd). Visual reading format inspired by
-codeshape prose formatting.
+codeshape (https://codeshape.vercel.app). Sentence trimming inspired by ASD-STE100.

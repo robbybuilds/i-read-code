@@ -5,12 +5,13 @@
 <h1 align="center">i-read-code</h1>
 
 <p align="center">
-  <strong>Stop reading gray walls of AI prose. Read output shaped like code.</strong>
+  <strong>Read AI replies like code — live inside Paseo, plus a 22-line ADHD/STE100 skill.</strong>
 </p>
 
 <p align="center">
   <a href="./LICENSE"><img src="https://img.shields.io/badge/license-MIT-a78bfa?style=flat-square" alt="MIT License" /></a>
-  <a href="./INSTALL.md"><img src="https://img.shields.io/badge/works_with-Claude_Code_%7C_Codex_%7C_Cursor_%7C_Antigravity-141720?style=flat-square" alt="Supported agents" /></a>
+  <a href="./INSTALL.md"><img src="https://img.shields.io/badge/Paseo_plugin-%3E%3D0.19.0-141720?style=flat-square" alt="Paseo plugin" /></a>
+  <a href="./skills/i-read-code/SKILL.md"><img src="https://img.shields.io/badge/SKILL.md-22_lines_%7C_~310_tokens-141720?style=flat-square" alt="Lean skill" /></a>
 </p>
 
 <p align="center">
@@ -19,14 +20,12 @@
 
 ---
 
-## The idea
+## What it does
 
-Most ADHD reading advice only fixes half the problem:
+Two lightweight halves that solve the whole ADHD reading problem without token bloat:
 
-- **[`ayghri/i-have-adhd`](https://github.com/ayghri/i-have-adhd)** fixes **what** your AI writes — action first, numbered steps, concrete time estimates, visible progress, zero fluff.
-- **codeshape** fixes **how** your eyes scan it — one statement per line, indented clauses with vertical guide rails, and semantic colors so words like **`not`** and **`never`** jump off the screen.
-
-**`i-read-code`** combines both into one drop-in skill + zero-dependency viewer.
+1. **Paseo plugin (0 extra LLM tokens):** intercepts assistant replies live inside Paseo (Claude Code, Codex, Antigravity, OpenCode — every provider) and renders prose with line numbers, vertical indent guide rails, pink negations (`not`, `never`, `cannot`, `without`), lavender connectors (`and`, `but`, `so`, `because`, `if`), amber numbers, green code & `"quotes"`, and dimmed italic `(asides)`. Fenced code blocks and tables pass through natively. Includes a 1-click composer toggle and per-message `Original` / `Code view` switch.
+2. **22-line skill (`~310 tokens`):** combines [`ayghri/i-have-adhd`](https://github.com/ayghri/i-have-adhd) (action first, numbered steps, visible wins, one next step) with **ASD-STE100** writing rules (active voice, max 20-word lines, plain verbs, no contractions) and Markdown hard breaks.
 
 <p align="center">
   <img src="./assets/manifesto-codeshape.png" alt="Why code is easier to read — codeshape dark editor example" width="760" />
@@ -34,106 +33,51 @@ Most ADHD reading advice only fixes half the problem:
 
 ---
 
-## Install (30 seconds)
+## Install
 
-### Universal (`npx skills`)
+### 1. Paseo plugin (live colored replies in agent chat)
+
+```bash
+paseo plugin add git:robbybuilds/i-read-code
+```
+
+*(Enable plugins in Paseo Settings -> Plugins if not already enabled.)*
+
+### 2. Optional 22-line skill (works in Claude Code, Codex, Cursor, Antigravity)
 
 ```bash
 npx skills add robbybuilds/i-read-code
 ```
 
-### Claude Code
-
-```bash
-claude plugin marketplace add robbybuilds/i-read-code
-claude plugin install i-read-code@i-read-code
-```
-
-### Antigravity (`agy`)
-
-```bash
-agy plugin install https://github.com/robbybuilds/i-read-code
-```
-
-### Codex / Cursor / Always-on
-
-See **[INSTALL.md](./INSTALL.md)** for Codex, Cursor, Claude Desktop, and always-on `CLAUDE.md` / `GEMINI.md` snippets.
-
-Once installed, invoke `/i-read-code` in any session. It stays on until you say `"stop code mode"` or `"normal mode"`.
+See **[INSTALL.md](./INSTALL.md)** for Claude Code marketplace, Antigravity (`agy`), Cursor, and local development installs.
 
 ---
 
-## What changes in plain chat Markdown
+## The 22-line skill (`skills/i-read-code/SKILL.md`)
 
-Even without the color viewer (inside Claude Code, Codex, Cursor, or ChatGPT), the skill enforces code-shaped geometry and explicit negation flags:
-
-```markdown
-# Fix token validation
-
-Edit `src/auth.ts:42`
-│ replace `verifyToken` (lines 42-58)
-│ because it uses the deprecated `jsonwebtoken` API
-│   *(takes about 3 min)*
-
-1. Open `src/auth.ts`
-2. Replace lines 42-58 with the snippet below
-   │ do **not** touch `parseCookie` above it
-   │   *(sessions depend on that exact format)*
-3. Run `npm test -- auth.spec.ts`
-
-Next: run `npm test -- auth.spec.ts` and paste the first failing line.
-```
+1. **Action first** — command, path, or edit on line 1. Zero preamble.
+2. **ASD-STE100 style** — active voice, 1 idea per line (max 20 words), plain verbs (`use`, `open`, `stop`).
+3. **No contractions** — write `do not`, `will not`, `cannot`. Keep `a`/`the`. Max 3-word noun stacks.
+4. **Hard line breaks** — two trailing spaces so Markdown never collapses lines into a block.
+5. **Bold meaning-flippers** — bold **not**, **never**, **without**, **only**, **except**.
+6. **Number steps** — one bounded action per step.
+7. **One next step** — end with one `Next:` action doable in under 2 minutes.
+8. **Restate state** — open follow-ups with progress (`Step 3 of 5 done: ...`).
+9. **Concrete numbers, plain tone** — times in minutes/hours; show what works; errors get location, cause, fix.
+10. **Cap lists at 5. No tangents or fluff.**
 
 ---
 
-## The 10 rules
+## Standalone viewer & terminal CLI (zero dependencies)
 
-Full canonical prompt in [`skills/i-read-code/SKILL.md`](./skills/i-read-code/SKILL.md).
+Not using Paseo? The repo also includes two single-file local tools in [`viewer/`](./viewer/):
 
-**Visual shape**
-1. **One statement per line** — never write a 120-word gray block.
-2. **Indent clauses with `│` rails** — step in for `because`, `but`, `and`, `so`, `if`, `unless`; dim `(asides)` one level deeper.
-3. **Flag words that flip meaning** — highlight **`not`**, **`never`**, **`don't`**, **`without`**, **`only`** so you never misread a sentence.
-4. **Keep anchors scannable** — `#` headings, `` `paths/commands` ``, `"quoted strings"`, and numerals (`3 min`, not `three minutes`).
-
-**Action-first behavior** *(adapted from [`i-have-adhd`](https://github.com/ayghri/i-have-adhd))*
-5. **Lead with the next action** — line 1 is what to do, run, or edit.
-6. **Number multi-step tasks** — one bounded action per step, fewest steps that work.
-7. **End with one concrete next step** — doable in under 2 minutes.
-8. **Restate state every turn** — `Step 3 of 5 done: ...` so nothing relies on working memory.
-9. **Concrete times, visible wins, matter-of-fact errors** — minutes/hours (never "a bit"); location + cause + fix (never "Uh oh").
-10. **Cap lists to 5 items. Suppress tangents. Zero preamble, recaps, or closers.**
-
----
-
-## Zero-dependency color viewer & terminal CLI
-
-Plain Markdown gives you structure. Want the exact dark-mode syntax colors (pink `not`/`never`, lavender `and`/`but`/`so`, amber numbers, mint `"quotes"` & `` `code` ``, dimmed italic `(asides)`)?
-
-Zero packages. Zero API keys. Two single files included in [`viewer/`](./viewer/):
-
-### 1. Browser viewer (`viewer/index.html`)
-
-Open `viewer/index.html` directly in any browser — paste an AI reply or toggle **Auto-shape prose** to convert any dense article, doc, or email on the fly.
+- **Browser viewer:** open `viewer/index.html` locally (paste any text or toggle **Auto-shape prose**).
+- **Terminal truecolor CLI:** `pbpaste | node viewer/ireadcode.mjs` (or `--shape` for raw prose).
 
 <p align="center">
-  <img src="./assets/viewer-live.png" alt="i-read-code live browser viewer" width="100%" />
+  <img src="./assets/viewer-live.png" alt="i-read-code standalone browser viewer" width="100%" />
 </p>
-
-### 2. Terminal truecolor CLI (`viewer/ireadcode.mjs`)
-
-Pipe your clipboard or any file straight into your terminal with 24-bit ANSI colors:
-
-```bash
-# Render clipboard in dark-mode codeshape colors
-pbpaste | node viewer/ireadcode.mjs
-
-# Render a file
-node viewer/ireadcode.mjs examples/03-why-code-is-easier.md
-
-# Auto-shape a raw prose wall of text
-node viewer/ireadcode.mjs --shape raw-notes.txt
-```
 
 ---
 
@@ -148,8 +92,9 @@ node viewer/ireadcode.mjs --shape raw-notes.txt
 
 ## Credits
 
-- Behavioral output rules adapted from **[`ayghri/i-have-adhd`](https://github.com/ayghri/i-have-adhd)** (MIT License), loosely based on *The Adult ADHD Tool Kit* by J. Russell Ramsay and Anthony L. Rostain.
-- Visual prose syntax concept inspired by **codeshape** reading format.
+- Action-first ADHD rules adapted from **[`ayghri/i-have-adhd`](https://github.com/ayghri/i-have-adhd)** (MIT License).
+- Visual prose syntax format inspired by **[codeshape.vercel.app](https://codeshape.vercel.app)** ("read prose like code").
+- Sentence-trimming discipline adapted from **ASD-STE100** (Simplified Technical English).
 
 ## License
 
