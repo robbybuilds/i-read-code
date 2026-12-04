@@ -232,7 +232,7 @@ const ShapedLineRow = memo(function ShapedLineRow({
   );
 });
 
-export const MessageView = memo(function MessageView({
+export function MessageView({
   item,
   theme,
 }: PluginTimelineItemProps<MessageData>) {
@@ -334,4 +334,4 @@ export const MessageView = memo(function MessageView({
       </View>
     </View>
   );
-});
+}
