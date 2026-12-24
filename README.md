@@ -6,6 +6,8 @@
 
 <p align="center">
   <strong>Read AI replies like code — live inside Paseo, plus a 22-line ADHD/STE100 skill.</strong>
+  <br />
+  <a href="#use-i-read-code-in-hermes-agent-or-opencode">Set up the skill in Hermes Agent or OpenCode</a>
 </p>
 
 <p align="center">
@@ -54,6 +56,41 @@ npx skills add robbybuilds/i-read-code
 ```
 
 See **[INSTALL.md](./INSTALL.md)** for Claude Code marketplace, Antigravity (`agy`), Cursor, and local development installs.
+
+---
+
+## Use I Read Code in Hermes Agent or OpenCode
+
+Want shorter replies without changing your chat app? The [22-line skill](https://github.com/robbybuilds/i-read-code/blob/main/skills/i-read-code/SKILL.md) asks your agent to lead with the action, break up long paragraphs and highlight words that change the meaning of an instruction. The colors and line numbers in the screenshots come from the Paseo plugin.
+
+### Set up the skill
+
+Read the [plain text file](https://raw.githubusercontent.com/robbybuilds/i-read-code/main/skills/i-read-code/SKILL.md) and save it as `SKILL.md` in the folder for your agent. Create the folder if needed.
+
+| Agent | Where to save the file |
+| --- | --- |
+| [Hermes Agent](https://hermesagent.com/docs/user-guide/features/skills) with the default profile | `~/.hermes/skills/i-read-code/SKILL.md` |
+| [OpenCode](https://opencode.ai/docs/skills/) for one project | `.opencode/skills/i-read-code/SKILL.md` inside that project |
+
+Start a new chat. In OpenCode, open the project where you saved the file.
+
+### Try it
+
+> Use the i-read-code skill. I opened my first GitHub pull request. Three checks passed and another says it needs maintainer approval. What should I do?
+
+An example of the format to expect
+
+> **Wait for maintainer approval.**
+>
+> 1. Open the pull request and select **Checks**.
+> 2. Select the check that needs approval.
+> 3. If GitHub says a maintainer must approve it, you do **not** need to push another commit.
+
+Say `normal mode` to ask the agent to switch back.
+
+### If the skill is missing
+
+In Hermes, run `hermes skills list --source local --enabled-only` and look for `i-read-code`. In OpenCode, a [known startup issue](https://github.com/anomalyco/opencode/issues/63221) can leave the first skills list empty. Check again in the same running session after startup.
 
 ---
 
